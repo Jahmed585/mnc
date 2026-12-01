@@ -1,29 +1,204 @@
 
-    {% if user.is_authenticated %}
-    </br>
-    <button class="btn btn-primary btn-block" data-toggle="collapse" data-target="#exam">Start Exam</button>
-    <div id="exam" class="collapse">
-        <form id="questionform" action="{% url 'onlinecourse:submit' course.id %}" method="POST">
-            {% for question in course.question_set.all %}
-            <div class="card mt-1">
-                <div class="card-header">
-                    <h5>{{ question.content }}</h5>
-                </div>
-                {% csrf_token %}
-                <div class="form-group">
-                    {% for choice in question.choice_set.all %}
-                    <div class="form-check">
-                        <label class="form-check-label">
-                            <input type="checkbox" name="choice_{{choice.id}}" class="form-check-input"
-                                id="{{choice.id}}" value="{{choice.id}}">{{ choice.content }}
-                        </label>
-                    </div>
-                    {% endfor %}
-                </div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% load static %}
+
+    <title>Online Course Exam</title>
+
+    <link rel="stylesheet"
+          href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-light bg-light">
+        <div class="container-fluid">
+
+            <div class="navbar-header">
+                <a class="navbar-brand"
+                   href="{% url 'onlinecourse:index' %}">
+                    Home
+                </a>
             </div>
-            {% endfor %}
-            <input class="btn btn-success btn-block" type="submit" value="Submit">
-        </form>
+
+            <ul class="nav navbar-nav navbar-right">
+
+                {% if user.is_authenticated %}
+
+                <li>
+                    <a class="btn btn-link" href="#">
+                        {{ user.first_name }} ({{ user.username }})
+                    </a>
+
+                    <a class="btn btn-link"
+                       href="{% url 'onlinecourse:logout' %}">
+                        Logout
+                    </a>
+                </li>
+
+                {% else %}
+
+                <li>
+                    <form class="form-inline"
+                          action="{% url 'onlinecourse:login' %}"
+                          method="post">
+
+                        {% csrf_token %}
+
+                        <div class="input-group">
+
+                            <input type="text"
+                                   class="form-control"
+                                   placeholder="Username"
+                                   name="username">
+
+                            <input type="password"
+                                   class="form-control"
+                                   placeholder="Password"
+                                   name="password">
+
+                            <button class="btn btn-primary" type="submit">
+                                Login
+                            </button>
+
+                            <a class="btn btn-link"
+                               href="{% url 'onlinecourse:registration' %}">
+                                Sign Up
+                            </a>
+
+                        </div>
+                    </form>
+                </li>
+
+                {% endif %}
+
+            </ul>
+        </div>
+    </nav>
+
+
+    <!-- Main Content -->
+    <div class="container-fluid mt-3">
+
+        <!-- Exam Section -->
+        {% if user.is_authenticated %}
+
+        <br>
+
+        <button class="btn btn-primary btn-block"
+                data-toggle="collapse"
+                data-target="#exam">
+            Start Exam
+        </button>
+
+        <div id="exam" class="collapse">
+
+            <form id="questionform"
+                  action="{% url 'onlinecourse:submit' course.id %}"
+                  method="POST">
+
+                {% csrf_token %}
+
+                {% for question in course.question_set.all %}
+
+                <div class="card mt-2">
+
+                    <div class="card-header">
+                        <h5>{{ question.content }}</h5>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="form-group">
+
+                            {% for choice in question.choice_set.all %}
+
+                            <div class="form-check">
+
+                                <label class="form-check-label">
+
+                                    <input type="checkbox"
+                                           name="choice_{{ choice.id }}"
+                                           class="form-check-input"
+                                           id="{{ choice.id }}"
+                                           value="{{ choice.id }}">
+
+                                    {{ choice.content }}
+
+                                </label>
+
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+                </div>
+
+                {% endfor %}
+
+                <input class="btn btn-success btn-block mt-3"
+                       type="submit"
+                       value="Submit">
+
+            </form>
+        </div>
+
+        {% endif %}
+
+
+        <!-- Exam Results Section -->
+        {% if grade != None %}
+
+        {% if grade > 80 %}
+
+        <div class="alert alert-success mt-3">
+            <!-- Display passed information -->
+            Congratulations! You passed the exam.
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-danger mt-3">
+            <!-- Display failed information -->
+            Sorry! You did not pass the exam.
+        </div>
+
+        <a class="btn btn-link text-danger"
+           href="{% url 'onlinecourse:course_details' course.id %}">
+            Re-test
+        </a>
+
+        {% endif %}
+
+        <div class="card mt-3">
+
+            <div class="card-header">
+                <h5>Exam Results</h5>
+            </div>
+
+            <div class="card-body">
+                <!-- Display exam results -->
+            </div>
+
+        </div>
+
+        {% endif %}
+
     </div>
-    {% endif %}
+
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
+
 
