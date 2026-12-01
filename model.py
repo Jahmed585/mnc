@@ -88,6 +88,72 @@ class Enrollment(models.Model):
     mode = models.CharField(max_length=5, choices=COURSE_MODES, default=AUDIT)
     rating = models.FloatField(default=5.0)
 
+
+# Question model
+class Question(models.Model):
+    course = models.ForeignKey(
+        Course,
+        on_delete=models.CASCADE
+    )
+    content = models.CharField(max_length=200)
+    grade = models.IntegerField(default=1)
+
+    def is_get_score(self, selected_ids):
+        # Get all correct answers
+        all_answers = self.choice_set.filter(
+            is_correct=True
+        ).count()
+
+        selected_set = {int(i) for i in selected_ids}
+
+        # Count selected correct and incorrect answers
+        selected_correct = self.choice_set.filter(
+            is_correct=True,
+            id__in=selected_set
+        ).count()
+
+        selected_incorrect = self.choice_set.filter(
+            is_correct=False,
+            id__in=selected_set
+        ).count()
+
+        # Return True only if all correct answers
+        # are selected and no incorrect answers are selected
+        if (all_answers > 0
+                and all_answers == selected_correct
+                and selected_incorrect == 0):
+            return True
+
+        return False
+
+    def __str__(self):
+        return self.content
+
+
+# Choice model
+class Choice(models.Model):
+    question = models.ForeignKey(
+        Question,
+        on_delete=models.CASCADE
+    )
+    content = models.CharField(max_length=200)
+    is_correct = models.BooleanField(default=False)
+
+    def __str__(self):
+        return self.content
+
+
+# Submission model
+class Submission(models.Model):
+    enrollment = models.ForeignKey(
+        Enrollment,
+        on_delete=models.CASCADE
+    )
+    choices = models.ManyToManyField(Choice)
+
+    def __str__(self):
+        return f"Submission #{self.id} for {self.enrollment}"
+
 class Choice(models.Model): 
     question = models.ForeignKey(Question, on_delete=models.CASCADE) 
     content = models.CharField(max_length=200) 
